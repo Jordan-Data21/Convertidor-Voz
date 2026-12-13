@@ -38,7 +38,7 @@ No hace falta saber programar ni instalar Python.
 ### 🪟 Windows
 1. Entra a [**Releases**](../../releases/latest) y descarga `VOCES_STUDIO-Windows.zip`.
 2. Haz clic derecho en el ZIP → **Extraer todo…**
-3. Abre la carpeta y da doble clic en **`VOCES STUDIO.exe`**.
+3. Abre la carpeta y da doble clic en **`voces-studio.exe`**.
 
 > **"Windows protegió su PC"**: aparece porque la app es nueva y no tiene una firma digital de pago. Pulsa **Más información → Ejecutar de todas formas**. El código completo está en este repositorio para que cualquiera lo revise.
 

@@ -38,7 +38,7 @@ No coding skills or Python installation needed. *(The app interface is in Spanis
 ### 🪟 Windows
 1. Go to [**Releases**](../../releases/latest) and download `VOCES_STUDIO-Windows.zip`.
 2. Right-click the ZIP → **Extract All…**
-3. Open the folder and double-click **`VOCES STUDIO.exe`**.
+3. Open the folder and double-click **`voces-studio.exe`**.
 
 > **"Windows protected your PC"**: you see this because the app is new and doesn't have a paid digital signature. Click **More info → Run anyway**. The full source code is in this repository for anyone to review.
 

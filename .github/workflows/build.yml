@@ -108,7 +108,7 @@ jobs:
           files: descargas/*
           body: |
             ## Descargas
-            - **Windows:** `VOCES_STUDIO-Windows.zip` → descomprime y abre `VOCES STUDIO.exe`
+            - **Windows:** `VOCES_STUDIO-Windows.zip` → descomprime y abre `voces-studio.exe`
             - **Android:** `VOCES_STUDIO-Android.apk` → ábrelo en el teléfono y permite instalar
             - **Linux:** `VOCES_STUDIO-Linux.tar.gz` → descomprime y ejecuta el programa
 
