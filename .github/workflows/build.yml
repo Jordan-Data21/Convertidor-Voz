@@ -64,7 +64,7 @@ jobs:
 
       - name: Java para Android
         if: matrix.target == 'apk'
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -147,7 +147,7 @@ jobs:
       - name: Abrir la app compilada y tomar captura
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb imagemagick libgtk-3-0 libmpv1 >/dev/null || sudo apt-get install -y -qq xvfb imagemagick libgtk-3-0 >/dev/null
+          sudo apt-get install -y -qq xvfb imagemagick libgtk-3-0 libgles2 libegl1 libgl1-mesa-dri >/dev/null
           mkdir app && tar -xzf VOCES_STUDIO-Linux.tar.gz -C app
           BIN=$(find app -maxdepth 1 -type f -executable | head -1)
           echo "Ejecutable: $BIN"
@@ -183,3 +183,33 @@ jobs:
           target: google_apis
           disable-animations: true
           script: bash .github/probar_android.sh
+
+  # Prueba en Windows: abre el .exe compilado y toma una captura de pantalla.
+  probar-windows:
+    needs: compilar
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: VOCES_STUDIO-Windows.zip
+      - name: Abrir la app y tomar captura
+        shell: pwsh
+        run: |
+          Expand-Archive VOCES_STUDIO-Windows.zip -DestinationPath app
+          $exe = Get-ChildItem app -Filter *.exe | Select-Object -First 1
+          Write-Host "Ejecutable: $($exe.Name)"
+          $p = Start-Process $exe.FullName -PassThru
+          Start-Sleep 45
+          if ($p.HasExited) { Write-Host "LA APP SE CERRÓ (código $($p.ExitCode))"; exit 1 } else { Write-Host "LA APP SIGUE ABIERTA (OK)" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $small = New-Object System.Drawing.Bitmap $bmp, ([int]($b.Width/2)), ([int]($b.Height/2))
+          $enc = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
+          $prm = New-Object System.Drawing.Imaging.EncoderParameters 1
+          $prm.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 55L
+          $small.Save("$PWD\captura.jpg", $enc, $prm)
+          Write-Host "CAPTURA_INICIO windows"; Write-Host ([Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\captura.jpg"))); Write-Host "CAPTURA_FIN"
+          Get-ChildItem "$env:USERPROFILE\Documents" -ErrorAction SilentlyContinue | Select-Object Name
+          Stop-Process -Id $p.Id -Force
