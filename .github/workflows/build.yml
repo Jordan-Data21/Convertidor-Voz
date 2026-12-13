@@ -1,0 +1,115 @@
+name: Compilar VOCES STUDIO
+
+# Compila la app para Windows, Linux y Android.
+# - En cada cambio a "main": los archivos quedan en la pestaña Actions (Artifacts).
+# - Al crear una etiqueta como v2.0.0: se publica una "Release" con las descargas.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PYTHONUTF8: 1
+  FLET_CLI_NO_RICH_OUTPUT: 1
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install edge-tts pypdf pytest python-docx reportlab
+      - run: pytest -q
+
+  compilar:
+    needs: pruebas
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: windows
+            os: windows-latest
+            archivo: VOCES_STUDIO-Windows.zip
+          - target: linux
+            os: ubuntu-22.04
+            archivo: VOCES_STUDIO-Linux.tar.gz
+          - target: apk
+            os: ubuntu-latest
+            archivo: VOCES_STUDIO-Android.apk
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar Flet
+        run: pip install "flet[all]==1.1.4"
+
+      - name: Dependencias de Linux
+        if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update
+          LINUX_DEPS="$(flet --version --json | jq -r '.linux_dependencies | join(" ")')"
+          echo "Instalando: $LINUX_DEPS"
+          sudo apt-get install -y --no-install-recommends $LINUX_DEPS
+
+      - name: Java para Android
+        if: matrix.target == 'apk'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Compilar (${{ matrix.target }})
+        run: flet build ${{ matrix.target }} --yes --verbose --build-number ${{ github.run_number }}
+
+      - name: Empaquetar Windows
+        if: matrix.target == 'windows'
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/* -DestinationPath ${{ matrix.archivo }}
+
+      - name: Empaquetar Linux
+        if: matrix.target == 'linux'
+        run: tar -czf ${{ matrix.archivo }} -C build/linux .
+
+      - name: Empaquetar Android
+        if: matrix.target == 'apk'
+        run: |
+          ls -la build/apk
+          cp "$(ls build/apk/*.apk | head -1)" ${{ matrix.archivo }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.archivo }}
+          path: ${{ matrix.archivo }}
+          if-no-files-found: error
+
+  publicar:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: compilar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: descargas
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: VOCES STUDIO ${{ github.ref_name }}
+          files: descargas/*
+          body: |
+            ## Descargas
+            - **Windows:** `VOCES_STUDIO-Windows.zip` → descomprime y abre `VOCES STUDIO.exe`
+            - **Android:** `VOCES_STUDIO-Android.apk` → ábrelo en el teléfono y permite instalar
+            - **Linux:** `VOCES_STUDIO-Linux.tar.gz` → descomprime y ejecuta el programa
+
+            Necesita conexión a Internet. Mira el README para la guía paso a paso.

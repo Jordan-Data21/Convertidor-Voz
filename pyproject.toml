@@ -1,0 +1,36 @@
+[project]
+name = "voces-studio"
+version = "2.0.0"
+description = "Convierte textos y documentos en narraciones MP3 con voces naturales. Windows, Linux y Android."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Jordan Araya Aguilera" }]
+dependencies = [
+    "flet==1.1.4",
+    "edge-tts>=7.4,<8",
+    "pypdf>=5.0",
+]
+
+[project.optional-dependencies]
+dev = ["flet[all]==1.1.4", "pytest", "python-docx", "reportlab"]
+
+[tool.flet]
+product = "VOCES STUDIO"
+org = "io.github.jordandata21"
+company = "Jordan Araya Aguilera"
+copyright = "Copyright © 2026 Jordan Araya Aguilera"
+icon_background = "#6C4DF6"
+
+[tool.flet.app]
+path = "src"
+module = "main.py"
+
+[tool.flet.android]
+adaptive_icon_background = "#6C4DF6"
+
+[tool.flet.android.permission]
+"android.permission.INTERNET" = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
