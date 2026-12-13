@@ -113,3 +113,73 @@ jobs:
             - **Linux:** `VOCES_STUDIO-Linux.tar.gz` → descomprime y ejecuta el programa
 
             Necesita conexión a Internet. Mira el README para la guía paso a paso.
+
+  # Prueba real: abre la app compilada de Linux y genera un audio de verdad.
+  probar-linux:
+    needs: compilar
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: VOCES_STUDIO-Linux.tar.gz
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Generar un audio real con el servicio de voces
+        run: |
+          pip install edge-tts pypdf
+          python - <<'PY'
+          import asyncio, sys
+          sys.path.insert(0, "src")
+          import voces_core as c
+          voces = asyncio.run(c.obtener_voces())
+          es = c.filtrar_voces(voces, "Español")
+          print("Voces totales:", len(voces), "| en español:", len(es))
+          audio, srt = asyncio.run(c.generar_audio(
+              "Hola, esta es una prueba de VOCES STUDIO. Todo funciona correctamente.",
+              "es-CR-MariaNeural", velocidad="+10%"))
+          open("prueba.mp3", "wb").write(audio)
+          print("MP3:", len(audio), "bytes, duración", c.duracion_texto(audio))
+          print(srt)
+          assert len(audio) > 10000 and "-->" in srt
+          PY
+      - name: Abrir la app compilada y tomar captura
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb imagemagick libgtk-3-0 libmpv1 >/dev/null || sudo apt-get install -y -qq xvfb imagemagick libgtk-3-0 >/dev/null
+          mkdir app && tar -xzf VOCES_STUDIO-Linux.tar.gz -C app
+          BIN=$(find app -maxdepth 1 -type f -executable | head -1)
+          echo "Ejecutable: $BIN"
+          Xvfb :99 -screen 0 900x1000x24 & sleep 2
+          export DISPLAY=:99
+          "$BIN" > app.log 2>&1 & PID=$!
+          sleep 40
+          import -window root captura.png
+          kill -0 $PID && echo "LA APP SIGUE ABIERTA (OK)" || (echo "LA APP SE CERRÓ"; cat app.log; exit 1)
+          tail -30 app.log
+          convert captura.png -resize 50% -quality 60 captura.jpg
+          echo "CAPTURA_INICIO"; base64 -w0 captura.jpg; echo; echo "CAPTURA_FIN"
+
+  # Prueba en un teléfono Android simulado: instala el APK, lo abre y toma captura.
+  probar-android:
+    needs: compilar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github
+      - uses: actions/download-artifact@v4
+        with:
+          name: VOCES_STUDIO-Android.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash .github/probar_android.sh
