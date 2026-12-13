@@ -167,7 +167,7 @@ async def main(page: ft.Page):
     velocidad, velocidad_ui = deslizador("Velocidad", -50, 50, ajustes.get("velocidad", 0), "%")
     tono, tono_ui = deslizador("Tono", -20, 20, ajustes.get("tono", 0), " Hz")
     volumen, volumen_ui = deslizador("Volumen", -50, 50, ajustes.get("volumen", 0), "%")
-    con_srt = ft.Checkbox(label="Crear también subtítulos .srt (útil para videos)", value=True)
+    con_srt = ft.Checkbox(label="Crear también subtítulos .srt", value=True)
 
     carpeta_txt = ft.Text(carpeta_salida, size=12, selectable=True, expand=True)
 
@@ -413,7 +413,11 @@ async def main(page: ft.Page):
         resultado.visible = True
 
     # ------------------------------------------------ armado
-    salida_controles = [ft.Row([ft.Icon(ft.Icons.FOLDER, size=18), carpeta_txt])]
+    if movil:
+        salida_controles = [ft.Text("Al terminar, usa «Guardar en el teléfono» o «Compartir» "
+                                    "para enviar el audio a Descargas, WhatsApp, Drive o CapCut.", size=13)]
+    else:
+        salida_controles = [ft.Row([ft.Icon(ft.Icons.FOLDER, size=18), carpeta_txt])]
     if not movil:
         salida_controles.append(ft.TextButton("Cambiar carpeta", icon=ft.Icons.EDIT, on_click=cambiar_carpeta))
 

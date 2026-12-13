@@ -19,10 +19,12 @@ tocar () {
   python3 - "$1" <<'PY'
 import re, sys, subprocess
 xml = open("ui.xml", encoding="utf-8", errors="ignore").read()
-for m in re.finditer(r'<node [^>]*?(?:text|content-desc)="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
-    if sys.argv[1].lower() in m.group(1).lower():
-        x = (int(m.group(2)) + int(m.group(4))) // 2; y = (int(m.group(3)) + int(m.group(5))) // 2
-        print("Tocando", repr(m.group(1)[:40]), x, y)
+for node in re.findall(r'<node [^>]*>', xml):
+    etiqueta = " ".join(re.findall(r'(?:text|content-desc)="([^"]*)"', node))
+    b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
+    if b and sys.argv[1].lower() in etiqueta.lower():
+        x = (int(b.group(1)) + int(b.group(3))) // 2; y = (int(b.group(2)) + int(b.group(4))) // 2
+        print("Tocando", repr(etiqueta[:40]), x, y)
         subprocess.run(["adb", "shell", "input", "tap", str(x), str(y)]); break
 else:
     print("No encontré:", sys.argv[1])
@@ -53,6 +55,8 @@ sleep 2
 captura abajo
 echo "--- Textos abajo ---"; textos
 tocar "Generar narración"
+sleep 4
+captura generando
 sleep 25
 captura resultado
 echo "--- Textos en pantalla después de generar ---"; textos
