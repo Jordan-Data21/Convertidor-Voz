@@ -39,14 +39,19 @@ captura inicio
 echo "--- Textos en pantalla al abrir ---"; textos
 
 # Escribir el texto
-tocar "Hola, esta es una prueba"
+SIZE=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); W=${SIZE%x*}; H=${SIZE#*x}; echo "Pantalla: $W x $H"
+# El cuadro de texto está a ~62% del ancho y ~73% del alto en la primera pantalla
+adb shell input tap $((W*62/100)) $((H*73/100))
 sleep 2
 adb shell input text "Hola%sdesde%sAndroid.%sEsta%ses%suna%sprueba%sde%sVOCES%sSTUDIO."
 sleep 2
-adb shell input keyevent 111   # cerrar teclado (ESC)
-adb shell input swipe 540 1800 540 400 300; sleep 1
-adb shell input swipe 540 1800 540 400 300; sleep 1
-adb shell input swipe 540 1800 540 400 300; sleep 2
+captura escrito
+adb shell input keyevent 4   # ocultar teclado (atrás)
+sleep 1
+for i in 1 2 3 4; do adb shell input swipe $((W/2)) $((H*85/100)) $((W/2)) $((H*20/100)) 400; sleep 1; done
+sleep 2
+captura abajo
+echo "--- Textos abajo ---"; textos
 tocar "Generar narración"
 sleep 25
 captura resultado

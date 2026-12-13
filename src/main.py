@@ -137,7 +137,7 @@ async def main(page: ft.Page):
 
     texto = ft.TextField(
         multiline=True, min_lines=6, max_lines=14,
-        hint_text=EJEMPLO, border_radius=10, on_change=contar,
+        hint_text=EJEMPLO, on_change=contar,
     )
     contador = ft.Text("0 caracteres", size=12, color=ft.Colors.ON_SURFACE_VARIANT)
     archivo_txt = ft.Text("", size=12, italic=True, color=ft.Colors.ON_SURFACE_VARIANT)
@@ -145,9 +145,9 @@ async def main(page: ft.Page):
     idioma = ft.Dropdown(
         label="Idioma", value=idioma_guardado if idioma_guardado in core.IDIOMAS else "Español",
         options=[ft.DropdownOption(key=k, text=k) for k in core.IDIOMAS],
-        expand=True, border_radius=10,
+        expand=True,
     )
-    voz = ft.Dropdown(label="Voz", expand=True, border_radius=10, enable_filter=True, editable=True)
+    voz = ft.Dropdown(label="Voz", expand=True, enable_filter=True, editable=True)
     estrella = ft.IconButton(icon=ft.Icons.STAR_BORDER, tooltip="Guardar como favorita", icon_color=COLOR)
     recargar = ft.IconButton(icon=ft.Icons.REFRESH, tooltip="Actualizar catálogo de voces")
 
