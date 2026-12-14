@@ -19,13 +19,22 @@ tocar () {
   python3 - "$1" <<'PY'
 import re, sys, subprocess
 xml = open("ui.xml", encoding="utf-8", errors="ignore").read()
+nodos = []
 for node in re.findall(r'<node [^>]*>', xml):
-    etiqueta = " ".join(re.findall(r'(?:text|content-desc)="([^"]*)"', node))
+    etiqueta = " ".join(re.findall(r'(?:text|content-desc)="([^"]*)"', node)).strip()
     b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
-    if b and sys.argv[1].lower() in etiqueta.lower():
-        x = (int(b.group(1)) + int(b.group(3))) // 2; y = (int(b.group(2)) + int(b.group(4))) // 2
-        print("Tocando", repr(etiqueta[:40]), x, y)
-        subprocess.run(["adb", "shell", "input", "tap", str(x), str(y)]); break
+    if b and etiqueta:
+        nodos.append((etiqueta, b))
+buscado = sys.argv[1].lower()
+# Primero la coincidencia exacta (el botón), luego la que empieza igual, y al final cualquiera
+for elegido in ([n for n in nodos if n[0].lower() == buscado] or
+                [n for n in nodos if n[0].lower().startswith(buscado)] or
+                [n for n in nodos if buscado in n[0].lower()])[:1]:
+    etiqueta, b = elegido
+    x = (int(b.group(1)) + int(b.group(3))) // 2; y = (int(b.group(2)) + int(b.group(4))) // 2
+    print("Tocando", repr(etiqueta[:40]), x, y)
+    subprocess.run(["adb", "shell", "input", "tap", str(x), str(y)])
+    break
 else:
     print("No encontré:", sys.argv[1])
 PY
@@ -85,10 +94,13 @@ captura compartir
 adb shell input keyevent 4; sleep 2
 
 # --- Acerca de ---
-for i in 1 2 3 4 5; do adb shell input swipe $((W/2)) $((H*25/100)) $((W/2)) $((H*85/100)) 300; done; sleep 2
-tocar "Acerca de"
+for i in 1 2 3 4 5 6; do adb shell input swipe $((W/2)) $((H*40/100)) $((W/2)) $((H*90/100)) 300; done; sleep 2
+tocar "Acerca de y privacidad"
 sleep 3
 captura acerca
+tocar "Licencias de terceros"
+sleep 3
+captura licencias
 echo "--- Textos de Acerca de ---"; textos | head -20
 
 adb shell pidof "$PKG" && echo "LA APP SIGUE ABIERTA (OK)" || echo "LA APP SE CERRÓ"
