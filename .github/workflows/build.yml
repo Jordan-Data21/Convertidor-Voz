@@ -213,7 +213,7 @@ jobs:
           assert numeros == list(range(1, 61)), f"faltan o se desordenan frases: {numeros[:10]}…"
           print("Texto largo:", len(largo), "caracteres ·", len(tiempos), "subtítulos · MP3", len(audio), "bytes ·", c.duracion_texto(audio))
           PY
-          sudo apt-get install -y -qq ffmpeg >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           for f in prueba.mp3 largo.mp3; do
             echo "== $f"; ffprobe -v error -show_entries format=duration,format_name -of default=nw=1 "$f"
             ffmpeg -v error -i "$f" -f null - && echo "Decodifica sin errores (OK)"
