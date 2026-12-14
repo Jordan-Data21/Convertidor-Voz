@@ -72,10 +72,25 @@ jobs:
       - name: Compilar (${{ matrix.target }})
         run: flet build ${{ matrix.target }} --yes --verbose --build-number ${{ github.run_number }}
 
-      - name: Empaquetar Windows
+      - name: Empaquetar Windows (portable + instalador)
         if: matrix.target == 'windows'
         shell: pwsh
-        run: Compress-Archive -Path build/windows/* -DestinationPath ${{ matrix.archivo }}
+        run: |
+          Compress-Archive -Path build/windows/* -DestinationPath ${{ matrix.archivo }}
+          $version = (python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])").Trim()
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc /Qp "/DAppVersion=$version" installer\voces_studio.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-ChildItem dist
+
+      - name: Subir instalador de Windows
+        if: matrix.target == 'windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: VOCES_STUDIO-Instalador-Windows.exe
+          path: dist/VOCES_STUDIO-Instalador-Windows.exe
+          if-no-files-found: error
 
       - name: Empaquetar Linux
         if: matrix.target == 'linux'
@@ -95,24 +110,23 @@ jobs:
 
   publicar:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: compilar
+    needs: [compilar, probar-linux, probar-android, probar-windows]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
           path: descargas
           merge-multiple: true
+      - name: Guías y huellas digitales (SHA-256)
+        run: |
+          cp docs/Guia_de_descarga.pdf docs/Download_guide.pdf descargas/
+          cd descargas && sha256sum VOCES_STUDIO-* > SHA256SUMS.txt && cat SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
           name: VOCES STUDIO ${{ github.ref_name }}
           files: descargas/*
-          body: |
-            ## Descargas
-            - **Windows:** `VOCES_STUDIO-Windows.zip` → descomprime y abre `voces-studio.exe`
-            - **Android:** `VOCES_STUDIO-Android.apk` → ábrelo en el teléfono y permite instalar
-            - **Linux:** `VOCES_STUDIO-Linux.tar.gz` → descomprime y ejecuta el programa
-
-            Necesita conexión a Internet. Mira el README para la guía paso a paso.
+          body_path: docs/RELEASE_NOTES.md
 
   # Prueba real: abre la app compilada de Linux y genera un audio de verdad.
   probar-linux:
@@ -191,14 +205,16 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: VOCES_STUDIO-Windows.zip
-      - name: Abrir la app y tomar captura
+          name: VOCES_STUDIO-Instalador-Windows.exe
+      - name: Instalar con el instalador, abrir la app y tomar captura
         shell: pwsh
         run: |
-          Expand-Archive VOCES_STUDIO-Windows.zip -DestinationPath app
-          $exe = Get-ChildItem app -Filter *.exe | Select-Object -First 1
-          Write-Host "Ejecutable: $($exe.Name)"
-          $p = Start-Process $exe.FullName -PassThru
+          Start-Process .\VOCES_STUDIO-Instalador-Windows.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\VOCES STUDIO\voces-studio.exe"
+          if (-not (Test-Path $exe)) { Write-Host "NO SE INSTALÓ"; exit 1 }
+          Write-Host "Instalada en: $exe"
+          Write-Host "Acceso directo en el escritorio:" (Test-Path "$env:USERPROFILE\Desktop\VOCES STUDIO.lnk")
+          $p = Start-Process $exe -PassThru
           Start-Sleep 45
           if ($p.HasExited) { Write-Host "LA APP SE CERRÓ (código $($p.ExitCode))"; exit 1 } else { Write-Host "LA APP SIGUE ABIERTA (OK)" }
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -211,5 +227,4 @@ jobs:
           $prm.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 55L
           $small.Save("$PWD\captura.jpg", $enc, $prm)
           Write-Host "CAPTURA_INICIO windows"; Write-Host ([Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\captura.jpg"))); Write-Host "CAPTURA_FIN"
-          Get-ChildItem "$env:USERPROFILE\Documents" -ErrorAction SilentlyContinue | Select-Object Name
           Stop-Process -Id $p.Id -Force

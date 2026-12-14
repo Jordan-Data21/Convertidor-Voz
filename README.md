@@ -35,24 +35,30 @@ No hace falta saber programar ni instalar Python.
 
 ## Instalación
 
-### 🪟 Windows
-1. Entra a [**Releases**](../../releases/latest) y descarga `VOCES_STUDIO-Windows.zip`.
-2. Haz clic derecho en el ZIP → **Extraer todo…**
-3. Abre la carpeta y da doble clic en **`voces-studio.exe`**.
+📖 **Guía paso a paso con dibujos:** [PDF](docs/Guia_de_descarga.pdf) · [en la web](docs/COMO_DESCARGAR.md)
 
-> **"Windows protegió su PC"**: aparece porque la app es nueva y no tiene una firma digital de pago. Pulsa **Más información → Ejecutar de todas formas**. El código completo está en este repositorio para que cualquiera lo revise.
+| Si tienes… | Descarga desde [**Releases**](../../releases/latest) |
+|---|---|
+| 🪟 Computadora con Windows | **`VOCES_STUDIO-Instalador-Windows.exe`** |
+| 🤖 Teléfono Android | **`VOCES_STUDIO-Android.apk`** |
+| 🐧 Linux | `VOCES_STUDIO-Linux.tar.gz` |
+
+### 🪟 Windows
+1. Descarga **`VOCES_STUDIO-Instalador-Windows.exe`** y ábrelo con doble clic.
+2. Si sale **"Windows protegió su PC"**: clic en **Más información** → **Ejecutar de todas formas**.
+3. **Siguiente** → **Instalar** → **Finalizar**. Queda un ícono en el escritorio. No pide contraseña de administrador.
+
+> **¿Por qué sale esa alerta azul?** Windows la muestra con cualquier programa que no paga un certificado de firma digital (cuesta cientos de dólares al año). VOCES STUDIO es gratis y de código abierto. No significa que tenga virus; el aviso desaparece a medida que más gente lo descarga.
 
 ### 🤖 Android
-1. Desde el teléfono, entra a [**Releases**](../../releases/latest) y descarga `VOCES_STUDIO-Android.apk`.
-2. Ábrelo. Si Android lo pide, permite **instalar apps de esta fuente** (el navegador o el gestor de archivos).
-3. Pulsa **Instalar**.
+1. Desde el teléfono, descarga **`VOCES_STUDIO-Android.apk`** y ábrelo.
+2. Si lo pide, permite **instalar apps de esta fuente**.
+3. Si aparece **Play Protect**: **Más detalles** → **Instalar de todas formas**.
 
-> La app no está en Google Play, por eso Android pide ese permiso. Solo usa Internet: no pide acceso a la cámara, contactos ni ubicación.
+> La app no está en Google Play, por eso salen esos avisos. Solo usa Internet: no pide cámara, contactos ni ubicación.
 
 ### 🐧 Linux
-1. Descarga `VOCES_STUDIO-Linux.tar.gz` desde [**Releases**](../../releases/latest).
-2. Descomprime: `tar -xzf VOCES_STUDIO-Linux.tar.gz -C voces-studio`
-3. Ejecuta el programa que está dentro de la carpeta.
+Descarga `VOCES_STUDIO-Linux.tar.gz`, descomprime (`tar -xzf VOCES_STUDIO-Linux.tar.gz -C voces-studio`) y ejecuta `voces-studio`.
 
 ---
 
