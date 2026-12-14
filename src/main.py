@@ -17,7 +17,7 @@ import flet as ft
 import voces_core as core
 
 APP = "VOCES STUDIO"
-VERSION = "2.0.1"
+VERSION = "2.0.2"
 REPO = "https://github.com/Jordan-Data21/Convertidor-Voz"
 LICENCIAS = Path(__file__).resolve().parent / "assets" / "LICENCIAS_TERCEROS.txt"
 PRIVACIDAD = (
@@ -456,7 +456,7 @@ async def main(page: ft.Page):
         page.pop_dialog()
         page.show_dialog(ft.AlertDialog(
             title=ft.Text("Licencias de terceros"),
-            content=ft.Container(width=560, height=420, content=ft.Column(
+            content=ft.Container(width=None if movil else 560, height=380 if movil else 420, content=ft.Column(
                 [ft.Text(resumen_licencias(), size=11, selectable=True),
                  ft.Text("Los textos completos de cada licencia vienen incluidos en la app "
                          "(LICENCIAS_TERCEROS.txt) y en el repositorio.", size=11, italic=True)],
@@ -471,15 +471,17 @@ async def main(page: ft.Page):
 
     def acerca_de(e):
         page.show_dialog(ft.AlertDialog(
-            title=ft.Row([ft.Icon(ft.Icons.GRAPHIC_EQ, color=COLOR), ft.Text(f"{APP} {VERSION}")]),
-            content=ft.Container(width=460, content=ft.Column(tight=True, spacing=10, controls=[
+            title=ft.Text(f"{APP} {VERSION}", size=20, weight=ft.FontWeight.BOLD),
+            content=ft.Container(width=None if movil else 460, content=ft.Column(
+                tight=True, spacing=10, controls=[
                 ft.Text("Gratis y de código abierto · Licencia MIT · © 2026 Jordan Araya Aguilera", size=13),
                 ft.Text("Privacidad", weight=ft.FontWeight.BOLD),
                 ft.Text(PRIVACIDAD, size=13),
                 ft.Text("Las voces son un servicio en línea de Microsoft no oficial: puede cambiar sin aviso. "
                         "Si vas a usar los audios con fines comerciales, revisa los términos de Microsoft. "
                         "Este proyecto no está afiliado a Microsoft.", size=12, color=ft.Colors.ON_SURFACE_VARIANT),
-            ])),
+                ])),
+            scrollable=True,
             actions=[
                 ft.TextButton("Código fuente", icon=ft.Icons.CODE,
                               on_click=lambda e: page.run_task(abrir_url, REPO)),

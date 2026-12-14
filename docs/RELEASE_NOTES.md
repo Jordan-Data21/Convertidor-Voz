@@ -19,6 +19,9 @@ Es normal en apps que no vienen de Google Play. Toca **Más detalles → Instala
 
 ---
 
+### Novedades 2.0.2 · What's new in 2.0.2
+- La ventana «Acerca de» se ve bien en pantallas de teléfono · About dialog fits phone screens
+
 ### Novedades 2.0.1 · What's new in 2.0.1
 - Botón ⓘ **Acerca de**: privacidad (sin servidores propios ni telemetría) y licencias de terceros · About dialog with privacy info and third-party licenses
 - Mensajes claros cuando no hay Internet · Clear messages when there's no connection
