@@ -9,19 +9,19 @@ Esta guía es para el dueño del repositorio. Todo se hace desde la página de G
 2. Baja hasta **Danger Zone** → **Change repository visibility** → **Make public**.
 3. Confirma escribiendo el nombre del repositorio.
 
-## 2. Publicar una versión (las descargas)
-Cada versión con descargas para Windows, Android y Linux es una **Release**. GitHub las compila solo.
+## 2. Publicar una versión (la página de descargas)
+La página de descargas (**Releases**) se crea **sola**. GitHub compila y prueba la app, y si el número de versión es nuevo, publica los archivos:
+- `VOCES_STUDIO-Instalador-Windows.exe` (instalador de Windows)
+- `VOCES_STUDIO-Android.apk`
+- `VOCES_STUDIO-Windows.zip` (Windows sin instalar) y `VOCES_STUDIO-Linux.tar.gz`
+- `Guia_de_descarga.pdf`, `Download_guide.pdf` y `SHA256SUMS.txt`
 
-1. En la página principal del repositorio, a la derecha, pulsa **Create a new release** (o ve a *Releases → Draft a new release*).
-2. En **Choose a tag** escribe `v2.0.0` y pulsa **Create new tag: v2.0.0 on publish**.
-3. Título: `VOCES STUDIO v2.0.0`.
-4. Pulsa **Publish release**.
-5. Ve a la pestaña **Actions**. En unos 15 a 25 minutos termina la compilación y los archivos aparecen solos en la Release:
-   - `VOCES_STUDIO-Windows.zip`
-   - `VOCES_STUDIO-Android.apk`
-   - `VOCES_STUDIO-Linux.tar.gz`
+**Para sacar una versión nueva** (por ejemplo, después de un arreglo):
+1. En GitHub abre `pyproject.toml` → ícono del lápiz ✏️ → cambia `version = "2.0.0"` por el número nuevo, por ejemplo `"2.0.1"` → **Commit changes**.
+2. Haz lo mismo en `src/main.py` con la línea `VERSION = "2.0.0"`.
+3. En unos 25 minutos aparece la versión nueva en **Releases**. El avance se ve en la pestaña **Actions**.
 
-> Para una versión nueva repite los pasos con otro número (`v2.0.1`, `v2.1.0`…). Antes cambia también el número en `pyproject.toml` (`version = "..."`) y en `src/main.py` (`VERSION = "..."`).
+> También puedes hacerlo a mano: **Releases → Draft a new release**, escribe una etiqueta como `v2.0.1` y pulsa **Publish release**. GitHub le agrega los archivos solo.
 
 ## 3. Que la gente lo encuentre
 En la página principal, pulsa el engranaje ⚙️ junto a **About**:

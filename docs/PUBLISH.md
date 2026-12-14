@@ -9,19 +9,19 @@ This guide is for the repository owner. Everything is done on the GitHub website
 2. Scroll down to **Danger Zone** → **Change repository visibility** → **Make public**.
 3. Confirm by typing the repository name.
 
-## 2. Publish a version (the downloads)
-Each version with downloads for Windows, Android and Linux is a **Release**. GitHub builds them automatically.
+## 2. Publish a version (the download page)
+The download page (**Releases**) is created **automatically**. GitHub builds and tests the app and, if the version number is new, publishes the files:
+- `VOCES_STUDIO-Instalador-Windows.exe` (Windows installer)
+- `VOCES_STUDIO-Android.apk`
+- `VOCES_STUDIO-Windows.zip` (portable Windows) and `VOCES_STUDIO-Linux.tar.gz`
+- `Guia_de_descarga.pdf`, `Download_guide.pdf` and `SHA256SUMS.txt`
 
-1. On the repository's main page, on the right, click **Create a new release** (or go to *Releases → Draft a new release*).
-2. In **Choose a tag** type `v2.0.0` and click **Create new tag: v2.0.0 on publish**.
-3. Title: `VOCES STUDIO v2.0.0`.
-4. Click **Publish release**.
-5. Go to the **Actions** tab. In about 15 to 25 minutes the build finishes and the files appear on the Release automatically:
-   - `VOCES_STUDIO-Windows.zip`
-   - `VOCES_STUDIO-Android.apk`
-   - `VOCES_STUDIO-Linux.tar.gz`
+**To release a new version** (for example, after a fix):
+1. On GitHub open `pyproject.toml` → pencil icon ✏️ → change `version = "2.0.0"` to the new number, e.g. `"2.0.1"` → **Commit changes**.
+2. Do the same in `src/main.py` on the line `VERSION = "2.0.0"`.
+3. In about 25 minutes the new version appears under **Releases**. You can follow progress in the **Actions** tab.
 
-> For a new version, repeat these steps with another number (`v2.0.1`, `v2.1.0`…). First, also update the number in `pyproject.toml` (`version = "..."`) and in `src/main.py` (`VERSION = "..."`).
+> You can also do it by hand: **Releases → Draft a new release**, type a tag like `v2.0.1` and click **Publish release**. GitHub attaches the files automatically.
 
 ## 3. Help people find it
 On the main page, click the gear ⚙️ next to **About**:

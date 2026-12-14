@@ -103,7 +103,7 @@ python src/main.py
 Tests: `pip install pytest python-docx reportlab && pytest`
 
 To build it yourself: `flet build windows`, `flet build apk` or `flet build linux` (Flet downloads Flutter the first time).
-GitHub Actions builds all three versions on every change. To publish a new version, create a tag such as `v2.0.1` and the downloads show up automatically under *Releases*.
+GitHub Actions builds and tests all three versions on every change. To publish a new version, change the `version` number in `pyproject.toml`: the download page is created automatically (see [docs/PUBLISH.md](docs/PUBLISH.md)).
 
 ---
 
