@@ -11,7 +11,14 @@
 
 <p align="center">
   <a href="README.md">Español</a> · <b>English</b><br><br>
-  <a href="../../releases/latest"><b>⬇️ Download the latest version</b></a>
+  <a href="https://github.com/Jordan-Data21/Convertidor-Voz/releases/latest"><b>⬇️ Download the latest version</b></a>
+</p>
+
+<p align="center">
+  <img src="docs/img/captura_claro.jpg" width="36%" alt="Screenshot 1">
+  <img src="docs/img/captura_oscuro.jpg" width="36%" alt="Screenshot 2">
+  <img src="docs/img/app_android_listo.jpg" width="21%" alt="Screenshot Android"><br>
+  <sub>Light mode · Dark mode · Android</sub>
 </p>
 
 ---
@@ -37,7 +44,7 @@ No coding skills or Python installation needed. *(The app interface is in Spanis
 
 📖 **Step-by-step illustrated guide:** [PDF](docs/Download_guide.pdf) · [on the web](docs/HOW_TO_DOWNLOAD.md)
 
-| If you have… | Download from [**Releases**](../../releases/latest) |
+| If you have… | Download from [**Releases**](https://github.com/Jordan-Data21/Convertidor-Voz/releases/latest) |
 |---|---|
 | 🪟 A Windows computer | **`VOCES_STUDIO-Instalador-Windows.exe`** |
 | 🤖 An Android phone | **`VOCES_STUDIO-Android.apk`** |
@@ -79,7 +86,7 @@ Where does the audio go?
 
 - **Requires Internet.** The voices come from Microsoft Edge's read-aloud service, through the open-source [edge-tts](https://github.com/rany2/edge-tts) library. No account or API key needed.
 - **Not an official service.** Microsoft can change or limit it at any time. If it stops working one day, check for a new version of the app.
-- **Privacy:** the text you narrate is sent to Microsoft to create the audio. Don't use confidential documents.
+- **Privacy:** VOCES STUDIO is just a local interface for the open-source [edge-tts](https://github.com/rany2/edge-tts) library. **It has no servers of its own, collects no data and has no telemetry.** Your text goes straight from your device to Microsoft's service and the audio comes straight back; your audio files and settings stay on your device. Microsoft does receive the text, so don't narrate confidential documents.
 - **Scanned PDFs:** if the PDF is a photo or scan, it has no text to read. Copy the text and paste it into the app.
 - **Using the audio:** check Microsoft's terms if you plan to use the narrations commercially.
 
@@ -96,9 +103,11 @@ To run it from source:
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate   ·   Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt      # or:  pip install ".[desktop]"
 python src/main.py
 ```
+
+`requirements.txt` and `pip install ".[desktop]"` install the same thing: Flet plus its desktop window. `pyproject.toml` lists plain `flet` because that's what gets bundled into the compiled app (Windows, Linux and Android); the desktop part is only needed to run it from source.
 
 Tests: `pip install pytest python-docx reportlab && pytest`
 
@@ -110,5 +119,5 @@ GitHub Actions builds and tests all three versions on every change. To publish a
 ## License
 
 [MIT](LICENSE) © 2026 Jordan Araya Aguilera.
-Uses [edge-tts](https://github.com/rany2/edge-tts) (LGPLv3), [Flet](https://flet.dev) (Apache 2.0) and [pypdf](https://github.com/py-pdf/pypdf) (BSD).
+Uses [edge-tts](https://github.com/rany2/edge-tts) (LGPLv3, bundled unmodified), [Flet](https://flet.dev) (Apache 2.0), [pypdf](https://github.com/py-pdf/pypdf) (BSD) and their dependencies. Full notices and license texts for all third-party components are in [`src/assets/LICENCIAS_TERCEROS.txt`](src/assets/LICENCIAS_TERCEROS.txt); that file ships inside the app (ⓘ button → *Licencias de terceros*) and next to the program on Windows and Linux.
 This project is not affiliated with Microsoft.

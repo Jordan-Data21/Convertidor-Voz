@@ -1,4 +1,7 @@
-# Para ejecutar desde el código fuente (python src/main.py)
-flet[all]==1.1.4
+# Para ejecutar VOCES STUDIO desde el código fuente en Windows, Linux o macOS:
+#   pip install -r requirements.txt   y luego   python src/main.py
+# Es lo mismo que  pip install ".[desktop]"  (ver pyproject.toml).
+# flet[desktop] agrega la ventana de escritorio; la app compilada usa "flet" a secas.
+flet[desktop]==1.1.4
 edge-tts>=7.4,<8
 pypdf>=5.0

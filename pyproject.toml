@@ -1,11 +1,15 @@
 [project]
 name = "voces-studio"
-version = "2.0.0"
+version = "2.0.1"
 description = "Convierte textos y documentos en narraciones MP3 con voces naturales. Windows, Linux y Android."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 authors = [{ name = "Jordan Araya Aguilera" }]
+# "flet" (sin extras) es lo que se empaqueta dentro de la app: así sirve igual
+# para Windows, Linux y Android. Para EJECUTAR desde el código en una computadora
+# hace falta además la ventana de escritorio: instala con  pip install ".[desktop]"
+# o con  pip install -r requirements.txt  (son equivalentes).
 dependencies = [
     "flet==1.1.4",
     "edge-tts>=7.4,<8",
@@ -13,6 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+desktop = ["flet[desktop]==1.1.4"]
 dev = ["flet[all]==1.1.4", "pytest", "python-docx", "reportlab"]
 
 [tool.flet]

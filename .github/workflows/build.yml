@@ -78,6 +78,8 @@ jobs:
         if: matrix.target == 'windows'
         shell: pwsh
         run: |
+          Copy-Item LICENSE build/windows/LICENSE.txt
+          Copy-Item src/assets/LICENCIAS_TERCEROS.txt build/windows/
           Compress-Archive -Path build/windows/* -DestinationPath ${{ matrix.archivo }}
           $version = (python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])").Trim()
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
@@ -96,7 +98,9 @@ jobs:
 
       - name: Empaquetar Linux
         if: matrix.target == 'linux'
-        run: tar -czf ${{ matrix.archivo }} -C build/linux .
+        run: |
+          cp LICENSE src/assets/LICENCIAS_TERCEROS.txt build/linux/
+          tar -czf ${{ matrix.archivo }} -C build/linux .
 
       - name: Empaquetar Android
         if: matrix.target == 'apk'
@@ -141,6 +145,19 @@ jobs:
         run: |
           cp docs/Guia_de_descarga.pdf docs/Download_guide.pdf descargas/
           cd descargas && sha256sum VOCES_STUDIO-* > SHA256SUMS.txt && cat SHA256SUMS.txt
+          cd ..
+          {
+            cat docs/RELEASE_NOTES.md
+            echo
+            echo "### 🔐 SHA-256"
+            echo "Para comprobar que tu archivo es el original · To verify your download:"
+            echo "Windows: \`certutil -hashfile ARCHIVO SHA256\` · Linux/macOS: \`sha256sum ARCHIVO\`"
+            echo
+            echo '| Archivo · File | SHA-256 |'
+            echo '|---|---|'
+            while read -r h f; do echo "| \`$f\` | \`$h\` |"; done < descargas/SHA256SUMS.txt
+          } > notas_release.md
+          cat notas_release.md
       - uses: softprops/action-gh-release@v2
         if: steps.version.outputs.nueva == 'true'
         with:
@@ -148,7 +165,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: VOCES STUDIO ${{ steps.version.outputs.tag }}
           files: descargas/*
-          body_path: docs/RELEASE_NOTES.md
+          body_path: notas_release.md
           make_latest: true
 
   # Prueba real: abre la app compilada de Linux y genera un audio de verdad.
@@ -167,7 +184,7 @@ jobs:
         run: |
           pip install edge-tts pypdf
           python - <<'PY'
-          import asyncio, sys
+          import asyncio, re, sys
           sys.path.insert(0, "src")
           import voces_core as c
           voces = asyncio.run(c.obtener_voces())
@@ -180,7 +197,30 @@ jobs:
           print("MP3:", len(audio), "bytes, duración", c.duracion_texto(audio))
           print(srt)
           assert len(audio) > 10000 and "-->" in srt
+
+          # Texto largo real (más de 5000 caracteres, varios trozos) para comprobar
+          # que el MP3 sale como un solo archivo y los subtítulos en orden.
+          frases = [f"Esta es la oración número {i} de una prueba larga de narración, con tildes, eñes y signos de pregunta: ¿funciona bien?" for i in range(1, 61)]
+          largo = "\n".join(frases)
+          assert len(largo) > 5000
+          audio, srt = asyncio.run(c.generar_audio(largo, "es-MX-DaliaNeural"))
+          open("largo.mp3", "wb").write(audio); open("largo.srt", "w", encoding="utf-8").write(srt)
+          cabeceras = [m.start() for m in re.finditer(rb"ID3[\x02-\x04]\x00", audio)]
+          assert all(pos == 0 for pos in cabeceras), f"cabecera ID3 a mitad del archivo: {cabeceras}"
+          tiempos = re.findall(r"(\d\d:\d\d:\d\d,\d\d\d) -->", srt)
+          assert tiempos == sorted(tiempos), "subtítulos fuera de orden"
+          numeros = [int(n) for n in re.findall(r"oración número (\d+)", srt)]
+          assert numeros == list(range(1, 61)), f"faltan o se desordenan frases: {numeros[:10]}…"
+          print("Texto largo:", len(largo), "caracteres ·", len(tiempos), "subtítulos · MP3", len(audio), "bytes ·", c.duracion_texto(audio))
           PY
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          for f in prueba.mp3 largo.mp3; do
+            echo "== $f"; ffprobe -v error -show_entries format=duration,format_name -of default=nw=1 "$f"
+            ffmpeg -v error -i "$f" -f null - && echo "Decodifica sin errores (OK)"
+          done
+          ULTIMO=$(grep -- "-->" largo.srt | tail -1 | sed 's/.*--> //; s/,/./')
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 largo.mp3)
+          echo "Fin del último subtítulo: $ULTIMO · Duración real del MP3: $DUR s"
       - name: Abrir la app compilada y tomar captura
         run: |
           sudo apt-get update -qq

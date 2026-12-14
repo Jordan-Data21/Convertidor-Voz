@@ -129,3 +129,108 @@ def test_generar_audio_cancelar(monkeypatch):
 def test_texto_vacio():
     with pytest.raises(ValueError):
         asyncio.run(core.generar_audio("   ", "v"))
+
+
+# ---------------------------------------------------------------- textos largos
+def _texto_largo():
+    """~6000 caracteres en párrafos SIN puntos finales, con tildes y ñ."""
+    parrafos = []
+    for p in range(12):
+        palabras = [f"palabra{p}_{i}" if i % 7 else f"canción{p}_{i}" for i in range(60)]
+        parrafos.append(" ".join(palabras))
+    return "\n".join(parrafos)
+
+
+def test_texto_largo_se_divide_sin_cortar_palabras():
+    from edge_tts.communicate import split_text_by_byte_length
+
+    texto = _texto_largo()
+    assert len(texto) > 5000
+    trozos = [t.decode("utf-8") for t in split_text_by_byte_length(texto, 4096)]
+    assert len(trozos) >= 2
+    assert all(len(t.encode("utf-8")) <= 4096 for t in trozos)
+    # Unir los trozos devuelve exactamente las mismas palabras, en el mismo orden
+    assert " ".join(trozos).split() == texto.split()
+
+
+class _FalsoCommunicateEnTrozos:
+    """Imita cómo edge-tts procesa un texto largo: varios trozos seguidos,
+    con los tiempos de cada trozo desplazados después del anterior."""
+
+    def __init__(self, text, voice, **kw):
+        self.text = text
+
+    async def stream(self):
+        from edge_tts.communicate import split_text_by_byte_length
+
+        offset = 0
+        for trozo in split_text_by_byte_length(self.text, 4096):
+            for frase in trozo.decode("utf-8").split("\n"):
+                yield {"type": "audio", "data": b"\xff\xfb" + b"\x00" * 5998}
+                yield {"type": "SentenceBoundary", "offset": offset, "duration": 9_000_000, "text": frase}
+                offset += 10_000_000
+
+
+def test_texto_largo_audio_y_subtitulos_en_orden(monkeypatch):
+    monkeypatch.setattr(core.edge_tts, "Communicate", _FalsoCommunicateEnTrozos)
+    texto = _texto_largo()
+    pasos = []
+    audio, srt = asyncio.run(core.generar_audio(texto, "es-CR-MariaNeural", progreso=lambda f, m: pasos.append(f)))
+    bloques = [b for b in srt.strip().split("\n\n") if b.strip()]
+    assert len(bloques) == 12                      # un subtítulo por párrafo
+    assert len(audio) == 12 * 6000                 # todo el audio, en un solo MP3
+    assert b"ID3" not in audio                     # sin cabeceras ID3 intermedias
+    # Los tiempos siempre avanzan y los textos salen en el orden original
+    inicios = [b.split("\n")[1].split(" --> ")[0] for b in bloques]
+    assert inicios == sorted(inicios)
+    textos = [" ".join(b.split("\n")[2:]) for b in bloques]
+    assert " ".join(textos).split() == texto.split()
+    assert pasos == sorted(pasos) and pasos[-1] == 1.0   # la barra de progreso nunca retrocede
+
+
+# ---------------------------------------------------------------- errores de red
+def _comunicador_que_falla(error):
+    class _Falla:
+        def __init__(self, *a, **kw):
+            pass
+
+        async def stream(self):
+            yield {"type": "audio", "data": b"\xff\xfb" + b"\x00" * 100}
+            raise error
+
+    return _Falla
+
+
+@pytest.mark.parametrize("error", [
+    "conexion", "timeout", "sin_audio",
+])
+def test_error_de_red_da_mensaje_claro(monkeypatch, error):
+    import aiohttp
+
+    excepcion = {
+        "conexion": aiohttp.ClientConnectionError("Cannot connect to host"),
+        "timeout": asyncio.TimeoutError(),
+        "sin_audio": core.edge_tts.exceptions.NoAudioReceived("No audio was received"),
+    }[error]
+    monkeypatch.setattr(core.edge_tts, "Communicate", _comunicador_que_falla(excepcion))
+    with pytest.raises(core.ErrorDeRed) as info:
+        asyncio.run(core.generar_audio("Hola", "es-CR-MariaNeural"))
+    assert "conexión" in str(info.value) or "Internet" in str(info.value)
+
+
+def test_catalogo_sin_internet(monkeypatch):
+    import aiohttp
+
+    async def falla():
+        raise aiohttp.ClientConnectionError("sin red")
+
+    monkeypatch.setattr(core.edge_tts, "list_voices", falla)
+    with pytest.raises(core.ErrorDeRed):
+        asyncio.run(core.obtener_voces())
+
+
+def test_otros_errores_no_se_esconden(monkeypatch):
+    """Un error de programación no debe disfrazarse de problema de Internet."""
+    monkeypatch.setattr(core.edge_tts, "Communicate", _comunicador_que_falla(KeyError("x")))
+    with pytest.raises(KeyError):
+        asyncio.run(core.generar_audio("Hola", "v"))

@@ -19,7 +19,13 @@ Es normal en apps que no vienen de Google Play. Toca **Más detalles → Instala
 
 ---
 
-### Novedades · What's new (2.0)
+### Novedades 2.0.1 · What's new in 2.0.1
+- Botón ⓘ **Acerca de**: privacidad (sin servidores propios ni telemetría) y licencias de terceros · About dialog with privacy info and third-party licenses
+- Mensajes claros cuando no hay Internet · Clear messages when there's no connection
+- Android: también guarda los subtítulos .srt · Android can also save the .srt subtitles
+- Instalador de Windows · Windows installer
+
+### Versión 2.0 · Version 2.0
 - Funciona en **Windows, Android y Linux** · Runs on Windows, Android and Linux
 - Abre TXT, MD, SRT, VTT, DOCX y PDF, o pega el texto directamente
 - Crea **subtítulos .srt** junto con el MP3 · Creates .srt subtitles along with the MP3

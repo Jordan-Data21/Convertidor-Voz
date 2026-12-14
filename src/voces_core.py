@@ -35,6 +35,25 @@ class Cancelado(Exception):
     """El usuario detuvo la generación."""
 
 
+class ErrorDeRed(Exception):
+    """No se pudo hablar con el servicio de voces. El mensaje es apto para mostrar al usuario."""
+
+
+MENSAJE_RED = (
+    "No se pudo conectar con el servicio de voces. Revisa tu conexión a Internet "
+    "e intenta de nuevo en unos minutos."
+)
+
+
+def _es_error_de_red(exc: BaseException) -> bool:
+    import asyncio
+
+    import aiohttp
+
+    return isinstance(exc, (aiohttp.ClientError, asyncio.TimeoutError, TimeoutError, ConnectionError,
+                            OSError, edge_tts.exceptions.EdgeTTSException))
+
+
 # ---------------------------------------------------------------- texto
 def limpiar_texto(texto: str) -> str:
     """Quita numeración y tiempos de SRT/VTT y une el texto en una sola línea."""
@@ -127,7 +146,12 @@ def ruta_libre(carpeta: Path, base: str, ext: str) -> Path:
 
 # ---------------------------------------------------------------- voces
 async def obtener_voces() -> list[dict]:
-    return await edge_tts.list_voices()
+    try:
+        return await edge_tts.list_voices()
+    except Exception as exc:
+        if _es_error_de_red(exc):
+            raise ErrorDeRed(MENSAJE_RED) from exc
+        raise
 
 
 def filtrar_voces(voces: list[dict], idioma: str) -> list[dict]:
@@ -167,8 +191,13 @@ async def generar_audio(
 ) -> tuple[bytes, str]:
     """Narra el texto y devuelve (audio MP3, subtítulos SRT).
 
-    edge-tts divide internamente los textos largos y une el audio, así que
-    no hace falta ffmpeg: el MP3 que entrega ya es un solo archivo.
+    edge-tts divide internamente los textos largos (en trozos de unos 4 KB,
+    siempre en un espacio o salto de línea, nunca a mitad de palabra), corrige
+    los tiempos de cada trozo para los subtítulos y entrega el audio como una
+    sola secuencia de cuadros MP3, sin cabeceras ID3 intermedias. Por eso no
+    hace falta ffmpeg ni unir archivos.
+
+    Los errores de conexión se convierten en ErrorDeRed con un mensaje claro.
     """
     texto = texto.strip()
     if not texto:
@@ -190,19 +219,26 @@ async def generar_audio(
                 await r
 
     await avisar(0.0, "Conectando con el servicio de voces…")
-    async for trozo in comunicar.stream():
-        if cancelar and cancelar():
-            raise Cancelado()
-        if trozo["type"] == "audio":
-            audio.extend(trozo["data"])
-        elif trozo["type"] in ("WordBoundary", "SentenceBoundary"):
-            subtitulos.feed(trozo)
-            leido += len(trozo.get("text", "")) + 1
-            segundos = len(audio) // BYTES_POR_SEGUNDO
-            await avisar(min(leido / total, 0.99), f"Narrando… {segundos // 60}:{segundos % 60:02d} de audio")
+    try:
+        async for trozo in comunicar.stream():
+            if cancelar and cancelar():
+                raise Cancelado()
+            if trozo["type"] == "audio":
+                audio.extend(trozo["data"])
+            elif trozo["type"] in ("WordBoundary", "SentenceBoundary"):
+                subtitulos.feed(trozo)
+                leido += len(trozo.get("text", "")) + 1
+                segundos = len(audio) // BYTES_POR_SEGUNDO
+                await avisar(min(leido / total, 0.99), f"Narrando… {segundos // 60}:{segundos % 60:02d} de audio")
+    except Cancelado:
+        raise
+    except Exception as exc:
+        if _es_error_de_red(exc):
+            raise ErrorDeRed(MENSAJE_RED) from exc
+        raise
 
     if not audio:
-        raise RuntimeError("El servicio no devolvió audio. Revisa tu conexión e intenta de nuevo.")
+        raise ErrorDeRed("El servicio no devolvió audio. Revisa tu conexión e intenta de nuevo.")
     await avisar(1.0, "Listo")
     return bytes(audio), subtitulos.get_srt()
 

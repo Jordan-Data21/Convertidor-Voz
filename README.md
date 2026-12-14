@@ -11,7 +11,14 @@
 
 <p align="center">
   <b>Español</b> · <a href="README.en.md">English</a><br><br>
-  <a href="../../releases/latest"><b>⬇️ Descargar la última versión</b></a>
+  <a href="https://github.com/Jordan-Data21/Convertidor-Voz/releases/latest"><b>⬇️ Descargar la última versión</b></a>
+</p>
+
+<p align="center">
+  <img src="docs/img/captura_claro.jpg" width="36%" alt="Captura 1">
+  <img src="docs/img/captura_oscuro.jpg" width="36%" alt="Captura 2">
+  <img src="docs/img/app_android_listo.jpg" width="21%" alt="Captura Android"><br>
+  <sub>Modo claro · Modo oscuro · Android</sub>
 </p>
 
 ---
@@ -37,7 +44,7 @@ No hace falta saber programar ni instalar Python.
 
 📖 **Guía paso a paso con dibujos:** [PDF](docs/Guia_de_descarga.pdf) · [en la web](docs/COMO_DESCARGAR.md)
 
-| Si tienes… | Descarga desde [**Releases**](../../releases/latest) |
+| Si tienes… | Descarga desde [**Releases**](https://github.com/Jordan-Data21/Convertidor-Voz/releases/latest) |
 |---|---|
 | 🪟 Computadora con Windows | **`VOCES_STUDIO-Instalador-Windows.exe`** |
 | 🤖 Teléfono Android | **`VOCES_STUDIO-Android.apk`** |
@@ -79,7 +86,7 @@ Descarga `VOCES_STUDIO-Linux.tar.gz`, descomprime (`tar -xzf VOCES_STUDIO-Linux.
 
 - **Necesita Internet.** Las voces vienen del servicio de lectura en voz alta de Microsoft Edge, a través de la librería libre [edge-tts](https://github.com/rany2/edge-tts). No hace falta cuenta ni clave.
 - **No es un servicio oficial.** Microsoft puede cambiarlo o limitarlo en cualquier momento. Si un día deja de funcionar, revisa si hay una versión nueva de la app.
-- **Privacidad:** el texto que narras se envía a Microsoft para crear el audio. No uses documentos confidenciales.
+- **Privacidad:** VOCES STUDIO es solo una interfaz local para la librería libre [edge-tts](https://github.com/rany2/edge-tts). **No tiene servidores propios, no recopila datos y no usa telemetría.** El texto va directo de tu dispositivo al servicio de Microsoft y el audio vuelve directo a ti; tus audios y preferencias se quedan en tu dispositivo. Aun así, Microsoft recibe el texto, así que no narres documentos confidenciales.
 - **PDF escaneados:** si el PDF es una foto o escaneo, no tiene texto que leer. Copia el texto y pégalo en la app.
 - **Uso de los audios:** revisa los términos de Microsoft si quieres usar las narraciones con fines comerciales.
 
@@ -96,9 +103,11 @@ Para ejecutarlo desde el código:
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate   ·   Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt      # o:  pip install ".[desktop]"
 python src/main.py
 ```
+
+`requirements.txt` y `pip install ".[desktop]"` instalan lo mismo: Flet con la ventana de escritorio. En `pyproject.toml` la dependencia es `flet` a secas porque eso es lo que va dentro de la app compilada (Windows, Linux y Android); la parte de escritorio es solo para ejecutarla desde el código.
 
 Pruebas: `pip install pytest python-docx reportlab && pytest`
 
@@ -110,5 +119,5 @@ GitHub Actions compila y prueba las tres versiones en cada cambio. Para publicar
 ## Licencia
 
 [MIT](LICENSE) © 2026 Jordan Araya Aguilera.
-Usa [edge-tts](https://github.com/rany2/edge-tts) (LGPLv3), [Flet](https://flet.dev) (Apache 2.0) y [pypdf](https://github.com/py-pdf/pypdf) (BSD).
+Usa [edge-tts](https://github.com/rany2/edge-tts) (LGPLv3, incluido sin modificaciones), [Flet](https://flet.dev) (Apache 2.0), [pypdf](https://github.com/py-pdf/pypdf) (BSD) y sus dependencias. Los avisos y textos completos de todas las licencias de terceros están en [`src/assets/LICENCIAS_TERCEROS.txt`](src/assets/LICENCIAS_TERCEROS.txt); ese archivo va dentro de la app (botón ⓘ → *Licencias de terceros*) y junto al programa en Windows y Linux.
 Este proyecto no está afiliado a Microsoft.
